@@ -1,0 +1,119 @@
+# =========================================================================
+# DOCKER CONCEPT: Docker Compose (Orchestration)
+# A YAML configuration file used to define multi-container Docker applications.
+# Instead of running 5 separate complex command lines, we run 'docker compose up'.
+# =========================================================================
+
+services:
+  # -----------------------------------------------------------------------
+  # 1. REVERSE PROXY GATEWAY: Nginx
+  # -----------------------------------------------------------------------
+  nginx:
+    # Use official stable lightweight Nginx Alpine image
+    image: nginx:alpine
+    container_name: docker-demo-nginx
+    # Publish internal port 80 to host machine port 80 (configurable via .env)
+    ports:
+      - "${HTTP_PORT:-80}:80"
+    # DOCKER CONCEPT: Volume Mounting (Config injection)
+    # We mount our custom local nginx.conf directly into the container's config folder.
+    # This allows updating configuration without rebuilding the image!
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    # DOCKER CONCEPT: Service Dependency
+    # Nginx cannot start successfully until both frontend and backend are running.
+    depends_on:
+      - frontend
+      - backend
+    # Attach Nginx to our virtual network
+    networks:
+      - app-network
+
+  # -----------------------------------------------------------------------
+  # 2. FRONTEND CONTAINER: Static Web Server
+  # -----------------------------------------------------------------------
+  frontend:
+    # DOCKER CONCEPT: Custom Build
+    # Instead of pulling a public image, Docker Compose builds a custom image
+    # by reading the Dockerfile inside the ./frontend folder.
+    build:
+      context: ./frontend
+    container_name: docker-demo-frontend
+    # Note: We do NOT need to expose port 3000 to the host machine.
+    # The browser talks to Nginx (Port 80) and Nginx routes requests to frontend (Port 3000)
+    # inside the private Docker network. This is a secure production practice!
+    expose:
+      - "3000"
+    networks:
+      - app-network
+
+  # -----------------------------------------------------------------------
+  # 3. BACKEND API CONTAINER: Node Express Application
+  # -----------------------------------------------------------------------
+  backend:
+    build:
+      context: ./backend
+    container_name: docker-demo-backend
+    # DOCKER CONCEPT: Environment Injection
+    # Inject variables from our .env file into the container process.env.
+    environment:
+      - PORT=5000
+      - DB_HOST=postgres
+      - DB_PORT=${DB_PORT:-5432}
+      - DB_USER=${DB_USER:-postgres}
+      - DB_PASSWORD=${DB_PASSWORD:-postgres_password}
+      - DB_NAME=${DB_NAME:-docker_db}
+      - REDIS_HOST=redis
+      - REDIS_PORT=${REDIS_PORT:-6379}
+    expose:
+      - "5000"
+    # The API service starts only after the DB and Cache containers are launched.
+    depends_on:
+      - postgres
+      - redis
+    networks:
+      - app-network
+
+  # -----------------------------------------------------------------------
+  # 4. DATABASE CONTAINER: PostgreSQL
+  # -----------------------------------------------------------------------
+  postgres:
+    image: postgres:16-alpine
+    container_name: docker-demo-postgres
+    environment:
+      - POSTGRES_USER=${DB_USER:-postgres}
+      - POSTGRES_PASSWORD=${DB_PASSWORD:-postgres_password}
+      - POSTGRES_DB=${DB_NAME:-docker_db}
+    # DOCKER CONCEPT: Volumes (Data Persistence)
+    # Containers are ephemeral (temporary). If deleted, database records are lost.
+    # To persist data, we mount a named volume 'postgres_data' to PostgreSQL's internal data directory.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    networks:
+      - app-network
+
+  # -----------------------------------------------------------------------
+  # 5. CACHE CONTAINER: Redis
+  # -----------------------------------------------------------------------
+  redis:
+    image: redis:alpine
+    container_name: docker-demo-redis
+    networks:
+      - app-network
+
+# =========================================================================
+# DOCKER CONCEPT: Volumes Definition
+# Defines the named volumes shared or used across our containers.
+# =========================================================================
+volumes:
+  postgres_data:
+    # Named volume managed by Docker, ensuring DB data is preserved on host disk.
+
+# =========================================================================
+# DOCKER CONCEPT: Networks Definition
+# Creates an isolated virtual bridge network for our containers.
+# Containers attached to this network can communicate securely using hostnames.
+# =========================================================================
+networks:
+  app-network:
+    driver: bridge

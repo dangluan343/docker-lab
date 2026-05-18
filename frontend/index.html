@@ -1,0 +1,773 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Docker Fullstack Demo & Learning Dashboard</title>
+  <!-- Modern Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=Outfit:wght@400;600;700;800&display=swap"
+    rel="stylesheet">
+
+  <style>
+    /* -------------------------------------------------------------
+       CSS DESIGN SYSTEM & RICH AESTHETICS (Dark Mode, Glassmorphism)
+       ------------------------------------------------------------- */
+    :root {
+      --bg-dark: #0a0f1d;
+      --bg-card: rgba(17, 24, 39, 0.7);
+      --border-color: rgba(255, 255, 255, 0.08);
+
+      /* Colors */
+      --primary: #8b5cf6;
+      /* Violet */
+      --primary-glow: rgba(139, 92, 246, 0.15);
+      --secondary: #10b981;
+      /* Emerald */
+      --secondary-glow: rgba(16, 185, 129, 0.15);
+      --accent: #3b82f6;
+      /* Blue */
+      --accent-glow: rgba(59, 130, 246, 0.15);
+
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --text-success: #34d399;
+      --text-error: #f87171;
+
+      --font-display: 'Outfit', sans-serif;
+      --font-body: 'Inter', sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg-dark);
+      background-image:
+        radial-gradient(at 0% 0%, rgba(139, 92, 246, 0.1) 0px, transparent 50%),
+        radial-gradient(at 100% 100%, rgba(59, 130, 246, 0.1) 0px, transparent 50%);
+      background-attachment: fixed;
+      color: var(--text-main);
+      font-family: var(--font-body);
+      line-height: 1.6;
+      padding: 2rem 1rem;
+      min-height: 100vh;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 3rem;
+      max-width: 800px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    h1 {
+      font-family: var(--font-display);
+      font-size: 2.5rem;
+      font-weight: 800;
+      letter-spacing: -0.05em;
+      background: linear-gradient(135deg, #fff 30%, #a78bfa 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 0.5rem;
+    }
+
+    .subtitle {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+      font-weight: 400;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(139, 92, 246, 0.2);
+      border: 1px solid rgba(139, 92, 246, 0.4);
+      color: #c084fc;
+      padding: 0.2rem 0.8rem;
+      border-radius: 9999px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      margin-bottom: 1rem;
+    }
+
+    /* Container Grid */
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    @media (min-width: 900px) {
+      .container {
+        grid-template-columns: 1.2fr 0.8fr;
+      }
+    }
+
+    /* Glassmorphism Card Style */
+    .card {
+      background: var(--bg-card);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      padding: 2rem;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 4px;
+      background: linear-gradient(90deg, transparent, var(--primary), transparent);
+      opacity: 0.5;
+    }
+
+    .card:hover {
+      transform: translateY(-4px);
+      border-color: rgba(255, 255, 255, 0.15);
+      box-shadow: 0 15px 35px rgba(139, 92, 246, 0.1);
+    }
+
+    h2 {
+      font-family: var(--font-display);
+      font-size: 1.5rem;
+      margin-bottom: 1.5rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      padding-bottom: 0.5rem;
+    }
+
+    /* Interactive Architecture Section */
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      align-items: center;
+      margin: 2rem 0;
+      background: rgba(0, 0, 0, 0.2);
+      padding: 2rem;
+      border-radius: 12px;
+      border: 1px dashed rgba(255, 255, 255, 0.1);
+    }
+
+    .arch-node {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      max-width: 500px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      padding: 0.75rem 1.25rem;
+      border-radius: 10px;
+      position: relative;
+    }
+
+    .arch-node.active {
+      border-color: var(--primary);
+      background: rgba(139, 92, 246, 0.05);
+      box-shadow: 0 0 15px var(--primary-glow);
+    }
+
+    .node-title {
+      font-weight: 600;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+
+    .node-tech {
+      font-size: 0.75rem;
+      background: rgba(255, 255, 255, 0.1);
+      padding: 0.15rem 0.5rem;
+      border-radius: 4px;
+      color: var(--text-muted);
+    }
+
+    .arch-connector {
+      height: 20px;
+      width: 2px;
+      background: var(--text-muted);
+      opacity: 0.3;
+      position: relative;
+    }
+
+    .arch-connector::after {
+      content: '↓';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      font-size: 0.8rem;
+    }
+
+    .arch-connector.active {
+      background: var(--secondary);
+      opacity: 1;
+      box-shadow: 0 0 8px var(--secondary-glow);
+      animation: pulse-line 1.5s infinite;
+    }
+
+    .split-connectors {
+      display: flex;
+      justify-content: space-around;
+      width: 100%;
+      max-width: 500px;
+    }
+
+    .split-connector-group {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 40%;
+    }
+
+    /* Diagnostics Details */
+    .metric-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .metric-card {
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid var(--border-color);
+      padding: 1rem;
+      border-radius: 10px;
+      text-align: center;
+    }
+
+    .metric-val {
+      font-family: var(--font-display);
+      font-size: 1.8rem;
+      font-weight: 800;
+      color: var(--secondary);
+      margin: 0.25rem 0;
+    }
+
+    .metric-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    /* Status Indicator */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #9ca3af;
+      display: inline-block;
+    }
+
+    .status-dot.active {
+      background: var(--secondary);
+      box-shadow: 0 0 10px var(--secondary);
+      animation: pulse-dot 1.5s infinite;
+    }
+
+    .status-dot.error {
+      background: var(--text-error);
+      box-shadow: 0 0 10px var(--text-error);
+    }
+
+    /* Interactive Buttons */
+    .btn {
+      display: block;
+      width: 100%;
+      background: linear-gradient(135deg, var(--primary) 0%, #7c3aed 100%);
+      color: white;
+      border: none;
+      padding: 0.9rem 1.5rem;
+      border-radius: 10px;
+      font-family: var(--font-display);
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 4px 15px rgba(139, 92, 246, 0.3);
+      transition: all 0.2s ease;
+      text-align: center;
+      margin-top: 1rem;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 6px 20px rgba(139, 92, 246, 0.45);
+    }
+
+    .btn:active {
+      transform: translateY(0);
+    }
+
+    /* Docker Concepts Cards */
+    .concepts-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .concept-item {
+      background: rgba(255, 255, 255, 0.02);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .concept-item:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: rgba(255, 255, 255, 0.15);
+    }
+
+    .concept-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 600;
+      font-family: var(--font-display);
+    }
+
+    .concept-icon {
+      color: var(--primary);
+    }
+
+    .concept-body {
+      margin-top: 0.5rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      display: none;
+      border-top: 1px solid rgba(255, 255, 255, 0.05);
+      padding-top: 0.5rem;
+    }
+
+    .concept-item.expanded .concept-body {
+      display: block;
+    }
+
+    .concept-item.expanded .concept-toggle::before {
+      content: '−';
+    }
+
+    .concept-toggle::before {
+      content: '+';
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    /* Request Console Log */
+    .console-box {
+      background: #05070f;
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 1rem;
+      font-family: 'Courier New', Courier, monospace;
+      font-size: 0.8rem;
+      color: #34d399;
+      height: 120px;
+      overflow-y: auto;
+      margin-top: 1rem;
+    }
+
+    /* Animations */
+    @keyframes pulse-dot {
+      0% {
+        transform: scale(1);
+        opacity: 1;
+      }
+
+      50% {
+        transform: scale(1.3);
+        opacity: 0.7;
+      }
+
+      100% {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+
+    @keyframes pulse-line {
+      0% {
+        opacity: 0.4;
+      }
+
+      50% {
+        opacity: 1;
+      }
+
+      100% {
+        opacity: 0.4;
+      }
+    }
+
+    footer {
+      text-align: center;
+      margin-top: 4rem;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+    }
+
+    footer a {
+      color: var(--primary);
+      text-decoration: none;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <div class="badge">Docker/ Presentation Demo</div>
+    <h1>Interactive Docker Fullstack Dashboard</h1>
+    <p class="subtitle">A visual tool designed to explain Docker container connectivity and orchestration in real-time.
+    </p>
+  </header>
+
+  <main class="container">
+
+    <!-- LEFT COLUMN: LIVE DEMO & FLOW -->
+    <section class="card">
+      <h2>
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+          stroke-linecap="round" stroke-linejoin="round" class="concept-icon">
+          <path
+            d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z">
+          </path>
+          <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
+          <line x1="12" y1="22.08" x2="12" y2="12"></line>
+        </svg>
+        Live Container Architecture & Network Flow
+      </h2>
+      <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">
+        This architecture displays how containers communicate through the virtual **Docker Network**
+        (`docker-demo_app-network`). Click "Refresh Diagnostics" to see a live request trace.
+      </p>
+
+      <div class="arch-diagram">
+        <!-- User -->
+        <div class="arch-node active" id="node-user">
+          <div class="node-title">💻 Client Browser</div>
+          <div class="node-tech">Your Device</div>
+        </div>
+
+        <div class="arch-connector active" id="conn-user"></div>
+
+        <!-- Nginx -->
+        <div class="arch-node" id="node-nginx">
+          <div class="node-title">🔴 Nginx Proxy (Port 80)</div>
+          <div class="node-tech">nginx:alpine</div>
+        </div>
+
+        <div class="arch-connector" id="conn-nginx"></div>
+
+        <!-- Backend Node API -->
+        <div class="arch-node" id="node-backend">
+          <div class="node-title">🟢 Express API (Port 5000)</div>
+          <div class="node-tech">node:20-alpine</div>
+        </div>
+
+        <!-- Split flow to Database & Cache -->
+        <div class="split-connectors">
+          <div class="split-connector-group">
+            <div class="arch-connector" style="height: 30px;" id="conn-db"></div>
+            <div class="arch-node" id="node-postgres" style="margin-top: 0.5rem;">
+              <div class="node-title">🐘 PostgreSQL</div>
+              <div class="node-tech">postgres:alpine</div>
+            </div>
+          </div>
+
+          <div class="split-connector-group">
+            <div class="arch-connector" style="height: 30px;" id="conn-cache"></div>
+            <div class="arch-node" id="node-redis" style="margin-top: 0.5rem;">
+              <div class="node-title">⚡ Redis</div>
+              <div class="node-tech">redis:alpine</div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="console-box" id="console">
+        &gt; Initializing dashboard...<br>
+        &gt; Ready to fetch container diagnostics. Click the button below!
+      </div>
+
+      <button class="btn" onclick="fetchDiagnostics()">Refresh Diagnostics</button>
+    </section>
+
+    <!-- RIGHT COLUMN: DIAGNOSTICS & DOCKER CONCEPTS -->
+    <section style="display: flex; flex-direction: column; gap: 2rem;">
+
+      <!-- Live Metrics Card -->
+      <div class="card">
+        <h2>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="concept-icon">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          Live Diagnostics
+        </h2>
+
+        <div class="metric-grid">
+          <div class="metric-card">
+            <div class="metric-val" id="redis-views">--</div>
+            <div class="metric-label">Redis Hit Count</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-val" style="font-size: 0.9rem; padding: 0.6rem 0;" id="db-conn-status">Checking...</div>
+            <div class="metric-label">Postgres Status</div>
+          </div>
+        </div>
+
+        <div
+          style="font-size: 0.85rem; display: flex; flex-direction: column; gap: 0.5rem; border-top: 1px solid rgba(255, 255, 255, 0.05); padding-top: 1rem;">
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">API Endpoint:</span>
+            <span style="font-family: monospace; color: var(--primary);">/api/status</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Database Uptime (TS):</span>
+            <span style="font-family: monospace; font-size: 0.75rem;" id="db-time">N/A</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Backend OS/Node:</span>
+            <span style="font-family: monospace; font-size: 0.75rem;" id="backend-info">N/A</span>
+          </div>
+          <div style="display: flex; justify-content: space-between;">
+            <span class="text-muted">Backend Host Container:</span>
+            <span style="font-family: monospace; font-size: 0.75rem; color: var(--secondary);"
+              id="container-hostname">N/A</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Docker Concepts Card -->
+      <div class="card">
+        <h2>
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+            stroke-linecap="round" stroke-linejoin="round" class="concept-icon">
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="12" y1="16" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12.01" y2="8"></line>
+          </svg>
+          Learn Docker Concepts
+        </h2>
+        <p style="color: var(--text-muted); font-size: 0.85rem; margin-bottom: 1.2rem;">Click on any key concept to
+          understand how it's used in this fullstack demonstration project.</p>
+
+        <div class="concepts-grid">
+
+          <div class="concept-item" onclick="toggleConcept(this)">
+            <div class="concept-header">
+              <span>🐋 1. What is a Dockerfile?</span>
+              <span class="concept-toggle"></span>
+            </div>
+            <div class="concept-body">
+              A **Dockerfile** is a text script containing commands to build a Docker **Image**.
+              In our demo, we have one for the Frontend and one for the Backend. They install Node.js, install
+              dependencies, and define how the application runs inside its isolated container.
+            </div>
+          </div>
+
+          <div class="concept-item" onclick="toggleConcept(this)">
+            <div class="concept-header">
+              <span>💿 2. Image vs. Container</span>
+              <span class="concept-toggle"></span>
+            </div>
+            <div class="concept-body">
+              An **Image** is a read-only blueprint template (think of a Class in OOP, or an installer file).
+              A **Container** is a running, live instance of that blueprint (think of an Object instance).
+              You can run 10 separate containers from the exact same image simultaneously!
+            </div>
+          </div>
+
+          <div class="concept-item" onclick="toggleConcept(this)">
+            <div class="concept-header">
+              <span>🐙 3. Docker Compose</span>
+              <span class="concept-toggle"></span>
+            </div>
+            <div class="concept-body">
+              Running one container is easy, but running 5 is hard! **Docker Compose** is an orchestrator. It uses a
+              single file (`docker-compose.yml`) to define, configure, build, network, and launch all 5 containers
+              (Nginx, Frontend, Backend, Postgres, Redis) with a single command: `docker compose up`.
+            </div>
+          </div>
+
+          <div class="concept-item" onclick="toggleConcept(this)">
+            <div class="concept-header">
+              <span>🌐 4. Docker Network</span>
+              <span class="concept-toggle"></span>
+            </div>
+            <div class="concept-body">
+              Docker automatically creates a virtual network (`docker-demo_app-network`) connecting all our services.
+              Containers can communicate using their Service Names as hostnames (e.g. `redis://redis:6379` or
+              `http://backend:5000`). They are completely isolated from the outside host unless ports are explicitly
+              exposed.
+            </div>
+          </div>
+
+          <div class="concept-item" onclick="toggleConcept(this)">
+            <div class="concept-header">
+              <span>💾 5. Docker Volume</span>
+              <span class="concept-toggle"></span>
+            </div>
+            <div class="concept-body">
+              Containers are **ephemeral**—when they are deleted, all data inside them is deleted. **Volumes** are
+              persistent directories mapped from the host to the container. We use volumes for `postgres_data` so that
+              your PostgreSQL database records survive even when you stop or delete the database container.
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <footer>
+    <p>Docker Education Project for DockerPresentation. Created with ❤️ by Antigravity.</p>
+  </footer>
+
+  <!-- INTERACTIVE JS CODE -->
+  <script>
+    // Console log utility
+    const logBox = document.getElementById('console');
+    function logToConsole(message) {
+      const time = new Date().toLocaleTimeString();
+      logBox.innerHTML += `<br>&gt; [${time}] ${message}`;
+      logBox.scrollTop = logBox.scrollHeight;
+    }
+
+    // Toggle concept card dropdowns
+    function toggleConcept(element) {
+      element.classList.toggle('expanded');
+    }
+
+    // Core function: fetch diagnostics from backend API and animate flow
+    async function fetchDiagnostics() {
+      logToConsole('Initiating fetch request to Nginx proxy on Port 80...');
+
+      // Animate active state for Client -> Nginx
+      resetAnimations();
+      document.getElementById('node-user').classList.add('active');
+      document.getElementById('conn-user').classList.add('active');
+
+      setTimeout(() => {
+        document.getElementById('node-nginx').classList.add('active');
+        logToConsole('Nginx Proxy received request. Routing /api/status -> Backend container...');
+      }, 300);
+
+      setTimeout(() => {
+        document.getElementById('conn-nginx').classList.add('active');
+        document.getElementById('node-backend').classList.add('active');
+        logToConsole('Backend Node.js container active. Querying Postgres and Redis...');
+      }, 700);
+
+      try {
+        // Fetch API request. Since Nginx handles the reverse proxying, we call '/api/status' relative to root!
+        const response = await fetch('/api/status');
+
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+
+        // Success animations and log
+        setTimeout(() => {
+          // Connectors to DB and Cache light up
+          document.getElementById('conn-db').classList.add('active');
+          document.getElementById('node-postgres').classList.add('active');
+          document.getElementById('conn-cache').classList.add('active');
+          document.getElementById('node-redis').classList.add('active');
+
+          logToConsole('Data retrieved successfully from PostgreSQL & Redis!');
+        }, 1100);
+
+        // Render response metrics
+        setTimeout(() => {
+          document.getElementById('redis-views').innerText = data.services.cache.pageViews || 0;
+
+          const dbStatus = data.services.database.status;
+          const dbStatusBadge = document.getElementById('db-conn-status');
+          dbStatusBadge.innerText = dbStatus;
+          if (dbStatus === 'Connected') {
+            dbStatusBadge.style.color = 'var(--text-success)';
+          } else {
+            dbStatusBadge.style.color = 'var(--text-error)';
+          }
+
+          document.getElementById('db-time').innerText = data.services.database.currentTime ? new Date(data.services.database.currentTime).toLocaleString() : 'N/A';
+          document.getElementById('backend-info').innerText = `${data.containerInfo.platform} / ${data.containerInfo.nodeVersion}`;
+          document.getElementById('container-hostname').innerText = data.containerInfo.hostname;
+
+          logToConsole(`Backend Hostname (Container ID): ${data.containerInfo.hostname}`);
+          logToConsole(`Redis Visit Counter is now: ${data.services.cache.pageViews}`);
+        }, 1300);
+
+      } catch (error) {
+        logToConsole(`ERROR: ${error.message}`);
+        logToConsole('Check if Backend, Postgres, or Redis containers are stopped.');
+
+        // Show error states
+        setTimeout(() => {
+          document.getElementById('redis-views').innerText = 'Err';
+          document.getElementById('db-conn-status').innerText = 'Failed';
+          document.getElementById('db-conn-status').style.color = 'var(--text-error)';
+          document.getElementById('container-hostname').innerText = 'Unreachable';
+        }, 800);
+      }
+    }
+
+    // Reset visual nodes
+    function resetAnimations() {
+      const nodes = ['node-user', 'node-nginx', 'node-backend', 'node-postgres', 'node-redis'];
+      const connectors = ['conn-user', 'conn-nginx', 'conn-db', 'conn-cache'];
+
+      nodes.forEach(id => document.getElementById(id).classList.remove('active'));
+      connectors.forEach(id => document.getElementById(id).classList.remove('active'));
+    }
+
+    // Auto-fetch on page load
+    window.onload = () => {
+      setTimeout(fetchDiagnostics, 1000);
+    };
+  </script>
+</body>
+
+</html>
